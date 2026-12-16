@@ -1,0 +1,25 @@
+# .NET build files
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# IDE
+.idea/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Logs
+*.log
+
+# Test results
+TestResults/

@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serviceb
+  namespace: scm-4238
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: serviceb
+  template:
+    metadata:
+      labels:
+        app: serviceb
+    spec:
+      containers:
+        - name: serviceb
+          image: scm-4238-serviceb:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
