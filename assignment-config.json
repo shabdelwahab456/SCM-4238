@@ -1,0 +1,23 @@
+{
+  "assignmentNumber": 4238,
+  "project": "Events",
+  "serviceA": "Booking",
+  "serviceB": "Ticket Capacity",
+  "resources": [
+    {
+      "resourceId": "4238-R1",
+      "initialCapacity": 4258
+    },
+    {
+      "resourceId": "4238-R2",
+      "initialCapacity": 4263
+    },
+    {
+      "resourceId": "4238-R3",
+      "initialCapacity": 4268
+    }
+  ],
+  "businessRule": {
+    "maximumSeatsPerBooking": 3
+  }
+}
