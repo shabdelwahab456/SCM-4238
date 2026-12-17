@@ -16,7 +16,7 @@ try
     };
 
     var loginResponse = await httpClient.PostAsJsonAsync(
-        "http://localhost:5053/api/auth/token",
+        "http://localhost:5052/api/auth/token",
         loginData);
 
     loginResponse.EnsureSuccessStatusCode();
@@ -32,7 +32,7 @@ try
     using var socket = new ClientWebSocket();
 
     await socket.ConnectAsync(
-        new Uri("ws://localhost:5053/ws?access_token=" +
+        new Uri("ws://localhost:5052/ws?access_token=" +
                 Uri.EscapeDataString(token)),
         CancellationToken.None);
 

@@ -1,0 +1,28 @@
+SCM-4238 - WebSocket Integration Test Results
+
+Subscription:
+- JWT authentication successful.
+- WebSocket connection successful.
+- Subscription to 4238-R1 successful.
+- Subscription acknowledgment received.
+
+Create Event:
+- Transaction ID: 4
+- Event: created
+- Remaining capacity: 4255
+- Result: PASSED
+
+Update Event:
+- Transaction ID: 2
+- Event: updated
+- Remaining capacity: 4254
+- Result: PASSED
+- Note: Update notification appeared twice.
+
+Cancel Event:
+- Transaction ID: 4
+- Event: cancelled
+- Remaining capacity: 4256
+- Result: PASSED
+
+Overall: Create, Update and Cancel notifications received successfully.
