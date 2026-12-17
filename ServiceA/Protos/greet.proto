@@ -26,6 +26,7 @@ message AvailabilityReply {
 message SeatRequest {
   string resource_id = 1;
   int32 seats = 2;
+  int32 transaction_id = 3;
 }
 
 message OperationReply {

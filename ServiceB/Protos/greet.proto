@@ -1,4 +1,3 @@
-
 syntax = "proto3";
 
 option csharp_namespace = "ServiceB";
@@ -7,9 +6,7 @@ package ticketavailability;
 
 service TicketAvailability {
   rpc GetAvailability (AvailabilityRequest) returns (AvailabilityReply);
-
   rpc ReserveSeats (SeatRequest) returns (OperationReply);
-
   rpc ReleaseSeats (SeatRequest) returns (OperationReply);
 }
 
@@ -26,6 +23,7 @@ message AvailabilityReply {
 message SeatRequest {
   string resource_id = 1;
   int32 seats = 2;
+  int32 transaction_id = 3;
 }
 
 message OperationReply {

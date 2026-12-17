@@ -1,20 +1,12 @@
-
-using System.Diagnostics;
 using Grpc.Core;
 using ServiceB;
 
 namespace ServiceB.Services
 {
-    public interface ITicketAvailabilityService
+    public class TicketAvailabilityService : TicketAvailability.TicketAvailabilityBase
     {
-        Task<AvailabilityReply> GetAvailability(AvailabilityRequest request, ServerCallContext context);
-        Task<OperationReply> ReleaseSeats(SeatRequest request, ServerCallContext context);
-        Task<OperationReply> ReserveSeats(SeatRequest request, ServerCallContext context);
-    }
+        private static readonly object sync = new();
 
-    [DebuggerDisplay($"{{{nameof(GetDebuggerDisplay)}(),nq}}")]
-    public class TicketAvailabilityService : TicketAvailability.TicketAvailabilityBase, ITicketAvailabilityService
-    {
         private static readonly Dictionary<string, int> capacities = new()
         {
             { "4238-R1", 4258 },
@@ -29,84 +21,108 @@ namespace ServiceB.Services
             { "4238-R3", 4268 }
         };
 
+        // Tracks reserved seats using resource ID + transaction ID.
+        private static readonly Dictionary<(string ResourceId, int TransactionId), int>
+            reservations = new();
+
         public override Task<AvailabilityReply> GetAvailability(
             AvailabilityRequest request,
             ServerCallContext context)
         {
-            if (!availableSeats.ContainsKey(request.ResourceId))
-                throw new RpcException(new Status(StatusCode.NotFound, "Resource not found."));
-
-            return Task.FromResult(new AvailabilityReply
+            lock (sync)
             {
-                ResourceId = request.ResourceId,
-                TotalCapacity = capacities[request.ResourceId],
-                AvailableSeats = availableSeats[request.ResourceId]
-            });
+                if (!availableSeats.ContainsKey(request.ResourceId))
+                    throw new RpcException(new Status(StatusCode.NotFound, "Resource not found."));
+
+                return Task.FromResult(new AvailabilityReply
+                {
+                    ResourceId = request.ResourceId,
+                    TotalCapacity = capacities[request.ResourceId],
+                    AvailableSeats = availableSeats[request.ResourceId]
+                });
+            }
         }
 
         public override Task<OperationReply> ReserveSeats(
             SeatRequest request,
             ServerCallContext context)
         {
-            if (!availableSeats.ContainsKey(request.ResourceId))
-                throw new RpcException(new Status(StatusCode.NotFound, "Resource not found."));
-
-            if (request.Seats <= 0)
-                throw new RpcException(new Status(StatusCode.InvalidArgument, "Seats must be greater than zero."));
-
-            if (availableSeats[request.ResourceId] < request.Seats)
+            lock (sync)
             {
+                if (!availableSeats.ContainsKey(request.ResourceId))
+                    throw new RpcException(new Status(StatusCode.NotFound, "Resource not found."));
+
+                if (request.Seats <= 0 || request.TransactionId <= 0)
+                    throw new RpcException(new Status(StatusCode.InvalidArgument,
+                        "Seats and transaction ID must be greater than zero."));
+
+                int currentAvailable = availableSeats[request.ResourceId];
+
+                if (currentAvailable < request.Seats)
+                {
+                    return Task.FromResult(new OperationReply
+                    {
+                        Success = false,
+                        Message = "Not enough available seats.",
+                        AvailableSeats = currentAvailable
+                    });
+                }
+
+                var key = (request.ResourceId, request.TransactionId);
+
+                availableSeats[request.ResourceId] -= request.Seats;
+
+                reservations[key] = reservations.GetValueOrDefault(key) + request.Seats;
+
                 return Task.FromResult(new OperationReply
                 {
-                    Success = false,
-                    Message = "Not enough available seats.",
+                    Success = true,
+                    Message = "Seats reserved successfully.",
                     AvailableSeats = availableSeats[request.ResourceId]
                 });
             }
-
-            availableSeats[request.ResourceId] -= request.Seats;
-
-            return Task.FromResult(new OperationReply
-            {
-                Success = true,
-                Message = "Seats reserved successfully.",
-                AvailableSeats = availableSeats[request.ResourceId]
-            });
         }
 
         public override Task<OperationReply> ReleaseSeats(
             SeatRequest request,
             ServerCallContext context)
         {
-            if (!availableSeats.ContainsKey(request.ResourceId))
-                throw new RpcException(new Status(StatusCode.NotFound, "Resource not found."));
-
-            if (request.Seats <= 0)
-                throw new RpcException(new Status(StatusCode.InvalidArgument, "Seats must be greater than zero."));
-
-            if (availableSeats[request.ResourceId] + request.Seats > capacities[request.ResourceId])
+            lock (sync)
             {
+                if (!availableSeats.ContainsKey(request.ResourceId))
+                    throw new RpcException(new Status(StatusCode.NotFound, "Resource not found."));
+
+                if (request.Seats <= 0 || request.TransactionId <= 0)
+                    throw new RpcException(new Status(StatusCode.InvalidArgument,
+                        "Seats and transaction ID must be greater than zero."));
+
+                var key = (request.ResourceId, request.TransactionId);
+
+                int reservedSeats = reservations.GetValueOrDefault(key);
+
+                if (reservedSeats < request.Seats)
+                {
+                    return Task.FromResult(new OperationReply
+                    {
+                        Success = false,
+                        Message = "No matching reservation or seats already released.",
+                        AvailableSeats = availableSeats[request.ResourceId]
+                    });
+                }
+
+                reservations[key] -= request.Seats;
+                availableSeats[request.ResourceId] += request.Seats;
+
+                if (reservations[key] == 0)
+                    reservations.Remove(key);
+
                 return Task.FromResult(new OperationReply
                 {
-                    Success = false,
-                    Message = "Cannot release more seats than were reserved.",
+                    Success = true,
+                    Message = "Seats released successfully.",
                     AvailableSeats = availableSeats[request.ResourceId]
                 });
             }
-
-            availableSeats[request.ResourceId] += request.Seats;
-
-            return Task.FromResult(new OperationReply
-            {
-                Success = true,
-                Message = "Seats released successfully.",
-                AvailableSeats = availableSeats[request.ResourceId]
-            });
-        }
-
-        private string GetDebuggerDisplay()
-        {
-            return base.ToString() ?? nameof(TicketAvailabilityService);
         }
     }
 }

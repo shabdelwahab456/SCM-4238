@@ -1,3 +1,5 @@
+using System;
+
 namespace ServiceA.Authentication
 {
     public static class JwtSettings

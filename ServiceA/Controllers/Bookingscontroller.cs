@@ -13,7 +13,7 @@ namespace ServiceA.Controllers
     [Authorize]
     public class BookingsController : ControllerBase
     {
-        private static List<Booking> bookings = new();
+        private static readonly List<Booking> bookings = new();
 
         private readonly TicketAvailability.TicketAvailabilityClient _client;
         private readonly ServiceA.WebSockets.WebSocketManager _webSocketManager;
@@ -57,6 +57,26 @@ namespace ServiceA.Controllers
             }
         }
 
+        private async Task CompensateReservationAsync(
+            string resourceId,
+            int seats,
+            int transactionId)
+        {
+            try
+            {
+                await _client.ReleaseSeatsAsync(new SeatRequest
+                {
+                    ResourceId = resourceId,
+                    Seats = seats,
+                    TransactionId = transactionId
+                });
+            }
+            catch (RpcException)
+            {
+                // Best-effort compensation.
+            }
+        }
+
         [HttpGet]
         public IActionResult GetAllBookings()
         {
@@ -77,25 +97,29 @@ namespace ServiceA.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateBooking(Booking booking)
         {
+            booking.Id = bookings.Count == 0
+                ? 1
+                : bookings.Max(b => b.Id) + 1;
+
             try
             {
                 var result = await _client.ReserveSeatsAsync(
                     new SeatRequest
                     {
                         ResourceId = booking.ResourceId,
-                        Seats = booking.Seats
+                        Seats = booking.Seats,
+                        TransactionId = booking.Id
                     });
 
                 if (!result.Success)
                     return Conflict(result.Message);
 
-                booking.Id = bookings.Count == 0
-                    ? 1
-                    : bookings.Max(b => b.Id) + 1;
-
                 bookings.Add(booking);
 
-                await NotifyAsync(booking.Id, booking.ResourceId, "created");
+                await NotifyAsync(
+                    booking.Id,
+                    booking.ResourceId,
+                    "created");
 
                 return CreatedAtAction(
                     nameof(GetBooking),
@@ -111,28 +135,33 @@ namespace ServiceA.Controllers
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateBooking(
-            int id, Booking updatedBooking)
+            int id,
+            Booking updatedBooking)
         {
             var booking = bookings.FirstOrDefault(b => b.Id == id);
 
             if (booking == null)
                 return NotFound("Booking not found.");
 
+            string oldResourceId = booking.ResourceId;
+            int oldSeats = booking.Seats;
+            bool resourceChanged = oldResourceId != updatedBooking.ResourceId;
+            bool newReservationMade = false;
+
             try
             {
-                string oldResourceId = booking.ResourceId;
-
-                if (booking.ResourceId == updatedBooking.ResourceId)
+                if (!resourceChanged)
                 {
-                    int difference = updatedBooking.Seats - booking.Seats;
+                    int difference = updatedBooking.Seats - oldSeats;
 
                     if (difference > 0)
                     {
                         var result = await _client.ReserveSeatsAsync(
                             new SeatRequest
                             {
-                                ResourceId = booking.ResourceId,
-                                Seats = difference
+                                ResourceId = oldResourceId,
+                                Seats = difference,
+                                TransactionId = booking.Id
                             });
 
                         if (!result.Success)
@@ -143,8 +172,9 @@ namespace ServiceA.Controllers
                         var result = await _client.ReleaseSeatsAsync(
                             new SeatRequest
                             {
-                                ResourceId = booking.ResourceId,
-                                Seats = -difference
+                                ResourceId = oldResourceId,
+                                Seats = -difference,
+                                TransactionId = booking.Id
                             });
 
                         if (!result.Success)
@@ -157,30 +187,59 @@ namespace ServiceA.Controllers
                         new SeatRequest
                         {
                             ResourceId = updatedBooking.ResourceId,
-                            Seats = updatedBooking.Seats
+                            Seats = updatedBooking.Seats,
+                            TransactionId = booking.Id
                         });
 
                     if (!reserveResult.Success)
                         return Conflict(reserveResult.Message);
 
-                    var releaseResult = await _client.ReleaseSeatsAsync(
-                        new SeatRequest
-                        {
-                            ResourceId = booking.ResourceId,
-                            Seats = booking.Seats
-                        });
+                    newReservationMade = true;
 
+                    OperationReply releaseResult;
+
+                    try
+                    {
+                        releaseResult = await _client.ReleaseSeatsAsync(
+                            new SeatRequest
+                            {
+                                ResourceId = oldResourceId,
+                                Seats = oldSeats,
+                                TransactionId = booking.Id
+                            });
+                    }
+                    catch (RpcException)
+                    {
+                        newReservationMade = false;
+                        await CompensateReservationAsync(
+                            updatedBooking.ResourceId,
+                            updatedBooking.Seats,
+                            booking.Id);
+                        throw;
+                    }
                     if (!releaseResult.Success)
+                    {
+                        await CompensateReservationAsync(
+                            updatedBooking.ResourceId,
+                            updatedBooking.Seats,
+                            booking.Id);
+
                         return Conflict(releaseResult.Message);
+                    }
+
+                    newReservationMade = false;
                 }
 
                 booking.CustomerName = updatedBooking.CustomerName;
                 booking.ResourceId = updatedBooking.ResourceId;
                 booking.Seats = updatedBooking.Seats;
 
-                await NotifyAsync(booking.Id, oldResourceId, "updated");
+                await NotifyAsync(
+                    booking.Id,
+                    oldResourceId,
+                    "updated");
 
-                if (oldResourceId != booking.ResourceId)
+                if (resourceChanged)
                 {
                     await NotifyAsync(
                         booking.Id,
@@ -192,6 +251,14 @@ namespace ServiceA.Controllers
             }
             catch (RpcException ex)
             {
+                if (resourceChanged && newReservationMade)
+                {
+                    await CompensateReservationAsync(
+                        updatedBooking.ResourceId,
+                        updatedBooking.Seats,
+                        booking.Id);
+                }
+
                 return StatusCode(503, ex.Status.Detail);
             }
         }
@@ -211,7 +278,8 @@ namespace ServiceA.Controllers
                     new SeatRequest
                     {
                         ResourceId = booking.ResourceId,
-                        Seats = booking.Seats
+                        Seats = booking.Seats,
+                        TransactionId = booking.Id
                     });
 
                 if (!result.Success)
