@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: serviceb
-          image: scm-4238-serviceb:latest
+          image: scm-4238-serviceb:4238
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081
