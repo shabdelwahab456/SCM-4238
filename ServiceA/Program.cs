@@ -14,7 +14,8 @@ public partial class Program
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddControllers();
-        builder.Services.AddOpenApi();
+        builder.Services.AddSwaggerGen();
+        
 
         // JWT Authentication
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -72,9 +73,10 @@ public partial class Program
         var app = builder.Build();
 
         if (app.Environment.IsDevelopment())
-        {
-            app.MapOpenApi();
-        }
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
         app.UseHttpsRedirection();
 
