@@ -166,14 +166,10 @@ The following functionality was tested:
 - Docker and Kubernetes deployment.
 - CI/CD pipeline execution.
 
-WebSocket integration test results are available in:
+WebSocket integration test results are available in `evidence/websocket-tests.txt`.
 
-`evidence/websocket-tests.txt`
-
-Automated tests are available in:
-
-`SCM4238.Tests/`
+Automated tests are available in `SCM4238.Tests/`.
 
 ## Repository
 
-GitHub Repository: `https://github.com/shabdelwahab456/SCM-4238`
+GitHub Repository: https://github.com/shabdelwahab456/SCM-4238
