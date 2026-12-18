@@ -1,0 +1,36 @@
+===== SCM-4238 CI/CD Pipeline =====
+Commit: c08a8d3
+Image version: 1.0.0
+Step 1: Building solution...
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  WebSocketClient -> /Users/sobhy/SCM-4238/WebSocketClient/bin/Debug/net10.0/WebSocketClient.dll
+  ServiceB -> /Users/sobhy/SCM-4238/ServiceB/bin/Debug/net10.0/ServiceB.dll
+  ServiceA -> /Users/sobhy/SCM-4238/ServiceA/bin/Debug/net10.0/ServiceA.dll
+  SCM4238.Tests -> /Users/sobhy/SCM-4238/SCM4238.Tests/bin/Debug/net10.0/SCM4238.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:28.16
+Step 2: Running tests...
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  ServiceA -> /Users/sobhy/SCM-4238/ServiceA/bin/Debug/net10.0/ServiceA.dll
+  ServiceB -> /Users/sobhy/SCM-4238/ServiceB/bin/Debug/net10.0/ServiceB.dll
+  SCM4238.Tests -> /Users/sobhy/SCM-4238/SCM4238.Tests/bin/Debug/net10.0/SCM4238.Tests.dll
+Test run for /Users/sobhy/SCM-4238/SCM4238.Tests/bin/Debug/net10.0/SCM4238.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:01.05]     SCM4238.Tests.BookingValidationTests.Seats_Must_Be_Between_One_And_Three(seats: 4, expectedValid: True) [FAIL]
+  Failed SCM4238.Tests.BookingValidationTests.Seats_Must_Be_Between_One_And_Three(seats: 4, expectedValid: True) [46 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Stack Trace:
+     at SCM4238.Tests.BookingValidationTests.Seats_Must_Be_Between_One_And_Three(Int32 seats, Boolean expectedValid) in /Users/sobhy/SCM-4238/SCM4238.Tests/UnitTest1.cs:line 31
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+
+Failed!  - Failed:     1, Passed:    16, Skipped:     0, Total:    17, Duration: 270 ms - SCM4238.Tests.dll (net10.0)

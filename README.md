@@ -212,6 +212,21 @@ The recorded tests confirm:
 - The deployment pipeline completed successfully.
 - Both Service A and Service B Kubernetes deployments passed their rollout checks.
 
+## Evidence Files
+
+| File in `evidence/` | Proves |
+|---|---|
+| `unit-tests.txt` | 17 xUnit tests passed (validation, gRPC, duplicate release) |
+| `rest-tests.txt` | REST CRUD, 1-3 seat boundaries, 400/404, 403 for non-admin, state unchanged |
+| `capacity-tests.txt` | Insufficient capacity (409), availability unchanged |
+| `grpc-failure-tests.txt` | HTTP 503 when Service B is down, capacity unchanged |
+| `soap-tests.txt`, `soap-valid-response.xml`, `soap-fault-response.xml` | SOAP response reflecting a REST booking, SOAP Fault |
+| `websocket-tests.txt` | WebSocket subscription and create/update/cancel events |
+| `security-tests.txt` | JWT rejection cases, roles, WebSocket handshake |
+| `docker-tests.txt` | Version-tagged images, both containers running, A to B communication |
+| `k8s-rolling-update.txt` | Deployments, Secret, pod replacement, rolling update |
+| `pipeline.log`, `pipeline-failure.log`, `reset.txt` | Pipeline success log, stop-on-failure, data reset |
+
 ## Dependency Versions
 
 | Component | Version |

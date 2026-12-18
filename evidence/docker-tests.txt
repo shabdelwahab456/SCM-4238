@@ -1,0 +1,13 @@
+== docker images ==
+scm-4238-servicea:1.0.0                            51a8577f7560        357MB          101MB   U    
+scm-4238-serviceb:1.0.0                            8c66cf590e44        344MB         98.2MB   U    
+
+== docker ps ==
+CONTAINER ID   IMAGE                     COMMAND                 CREATED          STATUS          PORTS                                         NAMES
+2cd3f9483ec4   scm-4238-servicea:1.0.0   "dotnet ServiceA.dll"   18 seconds ago   Up 17 seconds   0.0.0.0:5052->8080/tcp, [::]:5052->8080/tcp   scm-servicea
+73e48b942bb7   scm-4238-serviceb:1.0.0   "dotnet ServiceB.dll"   18 seconds ago   Up 17 seconds   0.0.0.0:5021->8081/tcp, [::]:5021->8081/tcp   scm-serviceb
+
+== Service A -> Service B (gRPC) ==
+{"resourceId":"4238-R1","totalCapacity":4258,"availableSeats":4258}
+{"id":1,"customerName":"Docker Test","resourceId":"4238-R1","seats":2}
+{"resourceId":"4238-R1","totalCapacity":4258,"availableSeats":4256}

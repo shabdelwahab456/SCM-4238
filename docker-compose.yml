@@ -1,5 +1,6 @@
 services:
   serviceb:
+    image: scm-4238-serviceb:1.0.0
     build:
       context: ./ServiceB
       dockerfile: Dockerfile
@@ -10,6 +11,7 @@ services:
       ASPNETCORE_HTTP_PORTS: 8081
 
   servicea:
+    image: scm-4238-servicea:1.0.0
     build:
       context: ./ServiceA
       dockerfile: Dockerfile

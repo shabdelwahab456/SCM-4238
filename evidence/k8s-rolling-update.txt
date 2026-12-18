@@ -1,0 +1,71 @@
+== resources ==
+NAME                            READY   STATUS    RESTARTS      AGE
+pod/servicea-5f76b868f4-gq9xt   1/1     Running   1 (99m ago)   8h
+pod/serviceb-79cfdb7869-czgpk   1/1     Running   1 (99m ago)   8h
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/servicea   ClusterIP   10.96.237.92   <none>        80/TCP     38h
+service/serviceb   ClusterIP   10.96.4.169    <none>        8081/TCP   38h
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/servicea   1/1     1            1           38h
+deployment.apps/serviceb   1/1     1            1           38h
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/servicea-55bbbc6b     0         0         0       8h
+replicaset.apps/servicea-597b9f8489   0         0         0       38h
+replicaset.apps/servicea-5c44fc7c55   0         0         0       9h
+replicaset.apps/servicea-5d5b956d9c   0         0         0       9h
+replicaset.apps/servicea-5f76b868f4   1         1         1       8h
+replicaset.apps/servicea-65848dc944   0         0         0       14h
+replicaset.apps/servicea-6959df4fbc   0         0         0       9h
+replicaset.apps/servicea-6bc696b5c7   0         0         0       37h
+replicaset.apps/servicea-6d67876997   0         0         0       9h
+replicaset.apps/servicea-7bf6c7b95    0         0         0       22h
+replicaset.apps/serviceb-5fb8b7c7df   0         0         0       8h
+replicaset.apps/serviceb-64db9fbbcd   0         0         0       38h
+replicaset.apps/serviceb-7474c65c6    0         0         0       9h
+replicaset.apps/serviceb-78cc7c96bf   0         0         0       9h
+replicaset.apps/serviceb-79cfdb7869   1         1         1       8h
+replicaset.apps/serviceb-7f9c9ff865   0         0         0       9h
+replicaset.apps/serviceb-85468c9f76   0         0         0       22h
+replicaset.apps/serviceb-8568f989d7   0         0         0       9h
+
+== secret (value hidden) ==
+NAME           TYPE     DATA   AGE
+scm-4238-jwt   Opaque   1      37h
+
+== pod replacement ==
+NAME                        READY   STATUS    RESTARTS      AGE
+servicea-5f76b868f4-gq9xt   1/1     Running   1 (99m ago)   8h
+serviceb-79cfdb7869-czgpk   1/1     Running   1 (99m ago)   8h
+pod "servicea-5f76b868f4-gq9xt" deleted from scm-4238 namespace
+Waiting for deployment "servicea" rollout to finish: 0 of 1 updated replicas are available...
+deployment "servicea" successfully rolled out
+NAME                        READY   STATUS    RESTARTS      AGE
+servicea-5f76b868f4-8k99c   1/1     Running   0             8s
+serviceb-79cfdb7869-czgpk   1/1     Running   1 (99m ago)   8h
+
+== rolling update 1.0.0 -> 1.0.1 ==
+deployment.apps/servicea image updated
+Waiting for deployment "servicea" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "servicea" rollout to finish: 1 old replicas are pending termination...
+deployment "servicea" successfully rolled out
+NAME                        READY   STATUS        RESTARTS      AGE
+servicea-5f76b868f4-8k99c   1/1     Terminating   0             25s
+servicea-8697c84df5-988r8   1/1     Running       0             16s
+serviceb-79cfdb7869-czgpk   1/1     Running       1 (99m ago)   8h
+deployment.apps/servicea 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+4         <none>
+5         <none>
+6         <none>
+7         <none>
+8         <none>
+9         <none>
+10        <none>
+11        <none>
+
