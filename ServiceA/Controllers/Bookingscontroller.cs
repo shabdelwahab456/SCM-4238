@@ -14,6 +14,7 @@ namespace ServiceA.Controllers
     public class BookingsController : ControllerBase
     {
         private static readonly List<Booking> bookings = new();
+        private static int _nextId = 0;
 
         private readonly TicketAvailability.TicketAvailabilityClient _client;
         private readonly ServiceA.WebSockets.WebSocketManager _webSocketManager;
@@ -25,6 +26,15 @@ namespace ServiceA.Controllers
             _client = client;
             _webSocketManager = webSocketManager;
         }
+
+        // Maps gRPC failures to proper HTTP codes: 503 is kept only for an unavailable Service B.
+        private IActionResult MapRpcError(RpcException ex) =>
+            ex.StatusCode switch
+            {
+                Grpc.Core.StatusCode.NotFound => NotFound(ex.Status.Detail),
+                Grpc.Core.StatusCode.InvalidArgument => BadRequest(ex.Status.Detail),
+                _ => StatusCode(503, ex.Status.Detail)
+            };
 
         private async Task NotifyAsync(
             int transactionId,
@@ -97,9 +107,7 @@ namespace ServiceA.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateBooking(Booking booking)
         {
-            booking.Id = bookings.Count == 0
-                ? 1
-                : bookings.Max(b => b.Id) + 1;
+            booking.Id = Interlocked.Increment(ref _nextId);
 
             try
             {
@@ -128,7 +136,7 @@ namespace ServiceA.Controllers
             }
             catch (RpcException ex)
             {
-                return StatusCode(503, ex.Status.Detail);
+                return MapRpcError(ex);
             }
         }
 
@@ -259,7 +267,7 @@ namespace ServiceA.Controllers
                         booking.Id);
                 }
 
-                return StatusCode(503, ex.Status.Detail);
+                return MapRpcError(ex);
             }
         }
 
@@ -296,7 +304,7 @@ namespace ServiceA.Controllers
             }
             catch (RpcException ex)
             {
-                return StatusCode(503, ex.Status.Detail);
+                return MapRpcError(ex);
             }
         }
 
@@ -315,7 +323,7 @@ namespace ServiceA.Controllers
             }
             catch (RpcException ex)
             {
-                return StatusCode(503, ex.Status.Detail);
+                return MapRpcError(ex);
             }
         }
     }

@@ -30,6 +30,7 @@ public partial class Program
                     ValidAudience = JwtSettings.Audience,
 
                     ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero,
 
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(

@@ -15,7 +15,12 @@ spec:
     spec:
       containers:
         - name: serviceb
-          image: scm-4238-serviceb:4238
+          image: scm-4238-serviceb:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081
+          readinessProbe:
+            tcpSocket:
+              port: 8081
+            initialDelaySeconds: 3
+            periodSeconds: 3

@@ -115,7 +115,7 @@ Run automated tests:
 dotnet test
 ```
 
-The automated xUnit test suite currently contains **16 test cases** covering:
+The automated xUnit test suite currently contains **17 test cases** covering:
 
 - Booking seat-count validation (1–3 seats).
 - Required booking fields.
@@ -180,12 +180,12 @@ The pipeline stops if a required step fails.
 
 Automated xUnit tests are available in `SCM4238.Tests/`.
 
-The current automated test suite includes **16 test cases**, covering booking validation and gRPC availability, reservation, release, insufficient capacity, duplicate release, and invalid request handling.
+The current automated test suite includes **17 test cases**, covering booking validation and gRPC availability, reservation, release, insufficient capacity, duplicate release, and invalid request handling.
 
 The latest recorded test execution completed successfully:
 
-- **Total:** 16
-- **Passed:** 16
+- **Total:** 17
+- **Passed:** 17
 - **Failed:** 0
 - **Skipped:** 0
 
@@ -209,6 +209,99 @@ The recorded tests confirm:
 - `evidence/pipeline.log` contains CI/CD pipeline execution output.
 - The deployment pipeline completed successfully.
 - Both Service A and Service B Kubernetes deployments passed their rollout checks.
+
+## Dependency Versions
+
+| Component | Version |
+|---|---|
+| .NET / ASP.NET Core | 10.0 (`net10.0`) |
+| Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.0 |
+| Grpc.AspNetCore (Service B) | 2.64.0 |
+| Grpc.Net.ClientFactory, Grpc.Tools (Service A) | 2.64.0 |
+| Google.Protobuf | 3.27.2 |
+| SoapCore | 1.2.1.18 |
+| Swashbuckle.AspNetCore | 6.6.2 |
+| xUnit / Microsoft.NET.Test.Sdk | 2.9.3 / 17.14.1 |
+| Docker images | `scm-4238-servicea:1.0.0`, `scm-4238-serviceb:1.0.0` |
+
+## Dummy Accounts and Token Generation
+
+Dummy accounts only (local development):
+
+| Username | Password | Role |
+|---|---|---|
+| `admin` | `admin123` | Admin |
+| `user` | `user123` | User |
+
+Get a token from the running service (JWT, 1 hour lifetime):
+
+```bash
+curl -s -X POST http://localhost:5052/api/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"admin123"}'
+```
+
+Generate test tokens locally (valid, expired, wrong issuer/audience, bad signature) with the same secret the services use:
+
+```bash
+export JWT_SECRET='at-least-32-characters-long-dev-secret'
+python3 make_token.py --role Admin
+python3 make_token.py --role User --expired
+python3 make_token.py --issuer WRONG
+python3 make_token.py --audience WRONG
+python3 make_token.py --bad-signature
+```
+
+## Kubernetes Secret and Reset
+
+The JWT secret is never committed. `deploy.sh` creates the Secret `scm-4238-jwt` from the `JWT_SECRET` environment variable. To create it manually:
+
+```bash
+kubectl create secret generic scm-4238-jwt \
+  --from-literal=JWT_SECRET="$JWT_SECRET" -n scm-4238
+```
+
+Reset the initial data (both services keep data in memory, so both pods are restarted):
+
+```bash
+./reset.sh                       # Kubernetes
+docker compose restart           # Docker Compose
+```
+
+Initial capacities after a reset: `4238-R1` = 4258, `4238-R2` = 4263, `4238-R3` = 4268.
+
+SOAP and gRPC are internal (`ClusterIP` services). For local testing use port-forwarding:
+
+```bash
+kubectl port-forward svc/servicea 5052:80 -n scm-4238      # REST, SOAP, WebSocket
+kubectl port-forward svc/serviceb 8081:8081 -n scm-4238    # gRPC (h2c)
+```
+
+## API Test Scripts
+
+Services must be running, `JWT_SECRET` exported, and (for Kubernetes) the port-forward above active.
+
+```bash
+./run-all-tests.sh                                   # REST rules, security, SOAP -> evidence/
+./test-capacity.sh | tee evidence/capacity-tests.txt # insufficient capacity (slow); run ./reset.sh afterwards
+dotnet run --project WebSocketClient                 # WebSocket subscription and notifications
+```
+
+| Script | Covers |
+|---|---|
+| `test-rules.sh` | REST CRUD, 1-3 seat rule boundaries, 400/404, 403 for non-admin, state unchanged after rejection |
+| `test-capacity.sh` | Insufficient capacity (409) and unchanged availability |
+| `test-security.sh` | Missing/invalid/expired/wrong-issuer/wrong-audience/bad-signature tokens, roles, WebSocket handshake |
+| `test-soap.sh` | Valid SOAP response reflecting a REST booking, SOAP Fault for an invalid resource ID |
+| `test-booking.sh`, `test-update.sh`, `test-delete.sh` | Single requests used for the WebSocket demonstration |
+
+SOAP requests: `soap-request-valid.xml` (valid) and `soap-request.xml` (invalid resource ID), endpoint `/AvailabilityService.asmx`.
+
+## Sources of External Code
+
+- Project scaffolding from the Microsoft .NET project templates (ASP.NET Core Web API, gRPC service, xUnit).
+- Libraries: SoapCore, Swashbuckle.AspNetCore, Grpc.AspNetCore, Google.Protobuf, Microsoft.AspNetCore.Authentication.JwtBearer (see versions above).
+- All application code, tests and scripts were written for this assignment.
 
 ## Repository
 

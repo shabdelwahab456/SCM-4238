@@ -35,6 +35,10 @@ namespace ServiceA.Soap
             {
                 throw new FaultException("Invalid resource ID.");
             }
+            catch (RpcException)
+            {
+                throw new FaultException("Availability service unavailable.");
+            }
         }
     }
 }

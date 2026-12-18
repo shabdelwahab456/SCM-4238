@@ -7,6 +7,9 @@ namespace ServiceA.WebSockets
 {
     public static class WebSocketHandler
     {
+        private static readonly HashSet<string> ValidResources =
+            new() { "4238-R1", "4238-R2", "4238-R3" };
+
         public static async Task HandleAsync(
             WebSocket socket,
             WebSocketManager manager)
@@ -48,7 +51,8 @@ namespace ServiceA.WebSockets
                             .GetProperty("resourceId").GetString();
 
                         if (action == "subscribe" &&
-                            !string.IsNullOrWhiteSpace(resourceId))
+                            resourceId != null &&
+                            ValidResources.Contains(resourceId))
                         {
                             if (subscribedResource != null)
                                 manager.Unsubscribe(subscribedResource, socket);
@@ -68,7 +72,7 @@ namespace ServiceA.WebSockets
                             await SendAsync(socket, JsonSerializer.Serialize(new
                             {
                                 type = "error",
-                                message = "Invalid subscription request"
+                                message = "Invalid or unknown resourceId"
                             }));
                         }
                     }
@@ -87,7 +91,8 @@ namespace ServiceA.WebSockets
                 if (subscribedResource != null)
                     manager.Unsubscribe(subscribedResource, socket);
 
-                if (socket.State == WebSocketState.Open)
+                if (socket.State == WebSocketState.Open ||
+                    socket.State == WebSocketState.CloseReceived)
                 {
                     await socket.CloseAsync(
                         WebSocketCloseStatus.NormalClosure,

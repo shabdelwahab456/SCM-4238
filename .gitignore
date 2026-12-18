@@ -20,6 +20,9 @@ secrets.json
 
 # Logs
 *.log
+!evidence/*.log
 
 # Test results
 TestResults/
+__pycache__/
+*.zip

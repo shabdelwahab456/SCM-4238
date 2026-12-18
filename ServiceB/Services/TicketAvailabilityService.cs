@@ -1,3 +1,4 @@
+
 using Grpc.Core;
 using ServiceB;
 
@@ -122,6 +123,20 @@ namespace ServiceB.Services
                     Message = "Seats released successfully.",
                     AvailableSeats = availableSeats[request.ResourceId]
                 });
+            }
+        }
+
+        // Resets all resources to their initial capacities.
+        public static void Reset()
+        {
+            lock (sync)
+            {
+                foreach (var resourceId in capacities.Keys)
+                {
+                    availableSeats[resourceId] = capacities[resourceId];
+                }
+
+                reservations.Clear();
             }
         }
     }

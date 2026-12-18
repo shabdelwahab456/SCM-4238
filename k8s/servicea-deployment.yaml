@@ -15,10 +15,15 @@ spec:
     spec:
       containers:
         - name: servicea
-          image: scm-4238-servicea:4238
+          image: scm-4238-servicea:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 3
           env:
             - name: ASPNETCORE_HTTP_PORTS
               value: "8080"
