@@ -115,7 +115,17 @@ Run automated tests:
 dotnet test
 ```
 
-The automated xUnit tests cover booking seat-count validation, including the allowed range of 1–3 seats.
+The automated xUnit test suite currently contains **16 test cases** covering:
+
+- Booking seat-count validation (1–3 seats).
+- Required booking fields.
+- Customer name length validation.
+- Initial resource availability.
+- Successful seat reservation and release.
+- Insufficient capacity handling without changing availability.
+- Duplicate release rejection.
+- Unknown resource handling.
+- Invalid reservation request handling.
 
 ### 3. Run with Kubernetes
 
@@ -170,7 +180,14 @@ The pipeline stops if a required step fails.
 
 Automated xUnit tests are available in `SCM4238.Tests/`.
 
-The current automated test suite includes ten test cases covering booking seat-count validation.
+The current automated test suite includes **16 test cases**, covering booking validation and gRPC availability, reservation, release, insufficient capacity, duplicate release, and invalid request handling.
+
+The latest recorded test execution completed successfully:
+
+- **Total:** 16
+- **Passed:** 16
+- **Failed:** 0
+- **Skipped:** 0
 
 ### WebSocket Integration Evidence
 
@@ -196,3 +213,5 @@ The recorded tests confirm:
 ## Repository
 
 GitHub Repository: https://github.com/shabdelwahab456/SCM-4238
+
+GitHub Profile: https://github.com/shabdelwahab456
