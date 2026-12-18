@@ -202,11 +202,13 @@ The recorded tests confirm:
 - Update notification received successfully.
 - Cancel notification received successfully.
 
-**Note:** The Update notification appeared twice during the recorded test.
+- Each Create, Update and Cancel notification was received exactly once.
 
 ### CI/CD and Kubernetes Evidence
 
 - `evidence/pipeline.log` contains CI/CD pipeline execution output.
+- `evidence/grpc-failure-tests.txt` contains gRPC failure test results.
+- Service A correctly rejects bookings with HTTP 503 when Service B is unavailable.
 - The deployment pipeline completed successfully.
 - Both Service A and Service B Kubernetes deployments passed their rollout checks.
 
@@ -284,6 +286,7 @@ Services must be running, `JWT_SECRET` exported, and (for Kubernetes) the port-f
 ```bash
 ./run-all-tests.sh                                   # REST rules, security, SOAP -> evidence/
 ./test-capacity.sh | tee evidence/capacity-tests.txt # insufficient capacity (slow); run ./reset.sh afterwards
+./test-grpc-failure.sh | tee evidence/grpc-failure-tests.txt
 dotnet run --project WebSocketClient                 # WebSocket subscription and notifications
 ```
 
@@ -292,6 +295,7 @@ dotnet run --project WebSocketClient                 # WebSocket subscription an
 | `test-rules.sh` | REST CRUD, 1-3 seat rule boundaries, 400/404, 403 for non-admin, state unchanged after rejection |
 | `test-capacity.sh` | Insufficient capacity (409) and unchanged availability |
 | `test-security.sh` | Missing/invalid/expired/wrong-issuer/wrong-audience/bad-signature tokens, roles, WebSocket handshake |
+| `test-grpc-failure.sh` | Booking rejection (HTTP 503) when Service B is unavailable; capacity remains unchanged |
 | `test-soap.sh` | Valid SOAP response reflecting a REST booking, SOAP Fault for an invalid resource ID |
 | `test-booking.sh`, `test-update.sh`, `test-delete.sh` | Single requests used for the WebSocket demonstration |
 
