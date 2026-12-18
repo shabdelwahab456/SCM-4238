@@ -1,0 +1,18 @@
+== JWT security tests (http://localhost:5052) ==
+PASS  REST: missing token (HTTP 401)
+PASS  REST: garbage token (HTTP 401)
+PASS  REST: expired token (HTTP 401)
+PASS  REST: wrong issuer (HTTP 401)
+PASS  REST: wrong audience (HTTP 401)
+PASS  REST: invalid signature (HTTP 401)
+PASS  REST: valid user token (GET) (HTTP 200)
+PASS  REST: token from /api/auth/token works (HTTP 200)
+PASS  REST: wrong password rejected (HTTP 401)
+PASS  Roles: valid non-admin token, PUT (HTTP 403)
+PASS  Roles: valid non-admin token, DELETE (HTTP 403)
+PASS  Roles: admin token, DELETE unknown id (passes auth) (HTTP 404)
+PASS  WebSocket handshake: missing token (HTTP 401)
+PASS  WebSocket handshake: invalid token (HTTP 401)
+PASS  WebSocket handshake: expired token (HTTP 401)
+PASS  WebSocket handshake: valid token (HTTP 101)
+ALL SECURITY TESTS PASSED

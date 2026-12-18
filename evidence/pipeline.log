@@ -1,17 +1,19 @@
 ===== SCM-4238 CI/CD Pipeline =====
+Commit: 3389dea
+Image version: 1.0.0
 Step 1: Building solution...
   Determining projects to restore...
   All projects are up-to-date for restore.
+  WebSocketClient -> /Users/sobhy/SCM-4238/WebSocketClient/bin/Debug/net10.0/WebSocketClient.dll
   ServiceB -> /Users/sobhy/SCM-4238/ServiceB/bin/Debug/net10.0/ServiceB.dll
   ServiceA -> /Users/sobhy/SCM-4238/ServiceA/bin/Debug/net10.0/ServiceA.dll
   SCM4238.Tests -> /Users/sobhy/SCM-4238/SCM4238.Tests/bin/Debug/net10.0/SCM4238.Tests.dll
-  WebSocketClient -> /Users/sobhy/SCM-4238/WebSocketClient/bin/Debug/net10.0/WebSocketClient.dll
 
 Build succeeded.
     0 Warning(s)
     0 Error(s)
 
-Time Elapsed 00:01:13.13
+Time Elapsed 00:00:58.78
 Step 2: Running tests...
   Determining projects to restore...
   All projects are up-to-date for restore.
@@ -21,159 +23,28 @@ Step 2: Running tests...
 Test run for /Users/sobhy/SCM-4238/SCM4238.Tests/bin/Debug/net10.0/SCM4238.Tests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
 
-Passed!  - Failed:     0, Passed:     6, Skipped:     0, Total:     6, Duration: 261 ms - SCM4238.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    17, Skipped:     0, Total:    17, Duration: 303 ms - SCM4238.Tests.dll (net10.0)
 Step 3: Building Docker images...
-#0 building with "desktop-linux" instance using docker driver
-
-#1 [internal] load build definition from Dockerfile
-#1 transferring dockerfile: 30B 0.0s
-#1 transferring dockerfile: 417B 0.1s done
-#1 DONE 0.2s
-
-#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
-#2 DONE 1.1s
-
-#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
-#3 DONE 1.1s
-
-#4 [internal] load .dockerignore
-#4 transferring context: 2B 0.0s done
-#4 DONE 0.1s
-
-#5 [internal] load build context
-#5 DONE 0.0s
-
-#6 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a84a78a01d38f9fe54058562a507c0fc24f9193625a4d3df124755a985d14d72
-#6 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a84a78a01d38f9fe54058562a507c0fc24f9193625a4d3df124755a985d14d72
-#6 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a84a78a01d38f9fe54058562a507c0fc24f9193625a4d3df124755a985d14d72 0.3s done
-#6 DONE 0.4s
-
-#7 [build 1/6] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:1c547a334138af68cb39bc40ac7cb312d805818994691ac7bd4548340947a0fa
-#7 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:1c547a334138af68cb39bc40ac7cb312d805818994691ac7bd4548340947a0fa 0.2s done
-#7 DONE 0.3s
-
-#5 [internal] load build context
-#5 transferring context: 513.68kB 0.3s done
-#5 DONE 0.4s
-
-#8 [build 3/6] COPY [ServiceA.csproj, ./]
-#8 CACHED
-
-#9 [build 2/6] WORKDIR /src
-#9 CACHED
-
-#10 [build 4/6] RUN dotnet restore "ServiceA.csproj"
-#10 CACHED
-
-#11 [build 5/6] COPY . .
-#11 DONE 1.8s
-
-#12 [build 6/6] RUN dotnet publish "ServiceA.csproj" -c Release -o /app/publish
-#12 20.75   Determining projects to restore...
-#12 56.57   Restored /src/ServiceA.csproj (in 30.97 sec).
-#12 110.8   ServiceA -> /src/bin/Release/net10.0/ServiceA.dll
-#12 114.0   ServiceA -> /app/publish/
-#12 DONE 115.2s
-
-#13 [stage-1 2/3] WORKDIR /app
-#13 CACHED
-
-#14 [stage-1 3/3] COPY --from=build /app/publish .
-#14 CACHED
-
-#15 exporting to image
-#15 exporting layers 0.0s done
-#15 exporting manifest sha256:240e7ef387b448b199352e488a8969ddb343030ab64b23b0de70523320b00702 0.0s done
-#15 exporting config sha256:ed8b37125438ee777ae742af1f219a1ca0482f2cb33b609c5cdda947cb45bf6a done
-#15 exporting attestation manifest sha256:18e3b3a48c33a748b0483fcc46275e436f50845fd29ddbcb00206279af2922c1
-#15 exporting attestation manifest sha256:18e3b3a48c33a748b0483fcc46275e436f50845fd29ddbcb00206279af2922c1 0.1s done
-#15 exporting manifest list sha256:47ae77f65a2352fdf863830b2700468b7395f82edae0aeab513833f81413f028
-#15 exporting manifest list sha256:47ae77f65a2352fdf863830b2700468b7395f82edae0aeab513833f81413f028 0.1s done
-#15 naming to docker.io/library/scm-4238-servicea:4238
-#15 naming to docker.io/library/scm-4238-servicea:4238 0.1s done
-#15 unpacking to docker.io/library/scm-4238-servicea:4238 0.1s done
-#15 DONE 1.0s
-#0 building with "desktop-linux" instance using docker driver
-
-#1 [internal] load build definition from Dockerfile
-#1 transferring dockerfile:
-#1 transferring dockerfile: 417B 0.6s done
-#1 DONE 0.8s
-
-#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
-#2 ...
-
-#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
-#3 DONE 16.0s
-
-#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
-#2 DONE 16.0s
-
-#4 [internal] load .dockerignore
-#4 transferring context:
-#4 transferring context: 2B 0.5s done
-#4 DONE 0.6s
-
-#5 [internal] load build context
-#5 DONE 0.0s
-
-#6 [stage-1 1/3] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a84a78a01d38f9fe54058562a507c0fc24f9193625a4d3df124755a985d14d72
-#6 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a84a78a01d38f9fe54058562a507c0fc24f9193625a4d3df124755a985d14d72
-#6 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:a84a78a01d38f9fe54058562a507c0fc24f9193625a4d3df124755a985d14d72 0.5s done
-#6 DONE 0.5s
-
-#7 [build 1/6] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:1c547a334138af68cb39bc40ac7cb312d805818994691ac7bd4548340947a0fa
-#7 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:1c547a334138af68cb39bc40ac7cb312d805818994691ac7bd4548340947a0fa
-#7 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:1c547a334138af68cb39bc40ac7cb312d805818994691ac7bd4548340947a0fa 0.5s done
-#7 DONE 0.5s
-
-#5 [internal] load build context
-#5 transferring context: 330.53kB 0.3s done
-#5 DONE 0.5s
-
-#8 [build 2/6] WORKDIR /src
-#8 CACHED
-
-#9 [build 3/6] COPY [ServiceB.csproj, ./]
-#9 CACHED
-
-#10 [build 4/6] RUN dotnet restore "ServiceB.csproj"
-#10 CACHED
-
-#11 [build 5/6] COPY . .
-#11 DONE 0.7s
-
-#12 [build 6/6] RUN dotnet publish "ServiceB.csproj" -c Release -o /app/publish
-#12 4.411   Determining projects to restore...
-#12 25.42   Restored /src/ServiceB.csproj (in 19.21 sec).
-#12 40.16   ServiceB -> /src/bin/Release/net10.0/ServiceB.dll
-#12 40.55   ServiceB -> /app/publish/
-#12 DONE 41.1s
-
-#13 [stage-1 2/3] WORKDIR /app
-#13 CACHED
-
-#14 [stage-1 3/3] COPY --from=build /app/publish .
-#14 CACHED
-
-#15 exporting to image
-#15 exporting layers 0.0s done
-#15 exporting manifest sha256:49f9093f4d7215e745e80174b4f43d12a9fc2204e036fd19166a5b724a69e592 0.1s done
-#15 exporting config sha256:4c452811932387a03918000f20c849ecf346b770456a08ba8221f8630c11cffd
-#15 exporting config sha256:4c452811932387a03918000f20c849ecf346b770456a08ba8221f8630c11cffd 0.0s done
-#15 exporting attestation manifest sha256:f7eceb75241314b2dc20496f3bf629316cfd67f046b5cd33fec60192739650e0 0.1s done
-#15 exporting manifest list sha256:cef81b01d818c9a28eacfe82933e40ace482830278a416a1c044c784e5fa6e67
-#15 exporting manifest list sha256:cef81b01d818c9a28eacfe82933e40ace482830278a416a1c044c784e5fa6e67 0.1s done
-#15 naming to docker.io/library/scm-4238-serviceb:4238 0.0s done
-#15 unpacking to docker.io/library/scm-4238-serviceb:4238 0.0s done
-#15 DONE 0.5s
 Step 4: Deploying to Kubernetes...
+namespace/scm-4238 unchanged
+secret/scm-4238-jwt unchanged
 namespace/scm-4238 unchanged
 deployment.apps/servicea unchanged
 service/servicea unchanged
 deployment.apps/serviceb unchanged
 service/serviceb unchanged
+deployment.apps/servicea restarted
+deployment.apps/serviceb restarted
 Step 5: Checking deployments...
+Waiting for deployment "servicea" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "servicea" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "servicea" rollout to finish: 1 old replicas are pending termination...
 deployment "servicea" successfully rolled out
+Waiting for deployment "serviceb" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "serviceb" rollout to finish: 1 old replicas are pending termination...
 deployment "serviceb" successfully rolled out
+NAME                        READY   STATUS        RESTARTS   AGE
+servicea-5c44fc7c55-lwj5x   1/1     Running       0          8s
+serviceb-7f9c9ff865-6rtsj   1/1     Terminating   0          12m
+serviceb-8568f989d7-vqdwk   1/1     Running       0          8s
 ===== Pipeline completed successfully! =====

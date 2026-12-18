@@ -1,0 +1,11 @@
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <s:Body>
+    <GetAvailabilityResponse xmlns="http://tempuri.org/">
+      <GetAvailabilityResult>
+        <ResourceId>4238-R1</ResourceId>
+        <TotalCapacity>4258</TotalCapacity>
+        <AvailableSeats>4256</AvailableSeats>
+      </GetAvailabilityResult>
+    </GetAvailabilityResponse>
+  </s:Body>
+</s:Envelope>

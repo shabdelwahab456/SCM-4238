@@ -1,0 +1,11 @@
+Resetting initial data (restarting Service A and Service B)...
+deployment.apps/servicea restarted
+deployment.apps/serviceb restarted
+Waiting for deployment "servicea" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "servicea" rollout to finish: 1 old replicas are pending termination...
+deployment "servicea" successfully rolled out
+deployment "serviceb" successfully rolled out
+Reset completed. Initial capacities restored:
+4238-R1: 4258
+4238-R2: 4263
+4238-R3: 4268

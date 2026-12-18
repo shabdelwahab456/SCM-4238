@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  ServiceB -> /Users/sobhy/SCM-4238/ServiceB/bin/Debug/net10.0/ServiceB.dll
+  ServiceA -> /Users/sobhy/SCM-4238/ServiceA/bin/Debug/net10.0/ServiceA.dll
+  SCM4238.Tests -> /Users/sobhy/SCM-4238/SCM4238.Tests/bin/Debug/net10.0/SCM4238.Tests.dll
+Test run for /Users/sobhy/SCM-4238/SCM4238.Tests/bin/Debug/net10.0/SCM4238.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    17, Skipped:     0, Total:    17, Duration: 183 ms - SCM4238.Tests.dll (net10.0)
