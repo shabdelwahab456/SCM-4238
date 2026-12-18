@@ -170,7 +170,7 @@ The pipeline stops if a required step fails.
 
 Automated xUnit tests are available in `SCM4238.Tests/`.
 
-The current automated test suite includes six tests covering booking seat-count validation.
+The current automated test suite includes ten test cases covering booking seat-count validation.
 
 ### WebSocket Integration Evidence
 
