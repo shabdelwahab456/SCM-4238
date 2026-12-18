@@ -10,7 +10,7 @@
 
 ## Project Description
 
-A distributed booking system consisting of two services:
+A distributed booking system consisting of two microservices:
 
 - **Service A (Booking):** Manages booking transactions and provides REST, SOAP, and WebSocket endpoints.
 - **Service B (Ticket Capacity):** Manages resource availability and provides a gRPC service.
@@ -47,13 +47,24 @@ Service A communicates with Service B through gRPC to reserve and release seats.
 ## Project Structure
 
 - `ServiceA/` — Booking REST API, SOAP endpoint, WebSocket endpoint, and JWT authentication.
+- `ServiceA/openapi/` — REST API OpenAPI specification.
+- `ServiceA/soap/` — SOAP service WSDL documentation.
 - `ServiceB/` — Ticket capacity gRPC service.
 - `WebSocketClient/` — WebSocket demonstration client.
-- `SCM4238.Tests/` — Automated tests.
+- `SCM4238.Tests/` — Automated unit tests.
 - `k8s/` — Kubernetes manifests.
 - `docker-compose.yml` — Docker Compose configuration.
 - `evidence/` — Test evidence and execution results.
 - `deploy.sh` — Local CI/CD deployment pipeline.
+
+## API Documentation
+
+The project includes API documentation:
+
+- **REST API:** OpenAPI 3.0.1 specification at `ServiceA/openapi/openapi.json`.
+- **SOAP API:** WSDL documentation at `ServiceA/soap/AvailabilityService.wsdl`.
+
+Swagger is configured for the Development environment.
 
 ## Configuration and Security
 
@@ -104,6 +115,8 @@ Run automated tests:
 dotnet test
 ```
 
+The automated xUnit tests cover booking seat-count validation, including the allowed range of 1–3 seats.
+
 ### 3. Run with Kubernetes
 
 Make sure Docker Desktop Kubernetes is enabled and the required Kubernetes Secret is configured.
@@ -153,22 +166,32 @@ The pipeline stops if a required step fails.
 
 ## Testing and Evidence
 
-The project includes automated tests and integration test evidence.
+### Automated Tests
 
-The following functionality was tested:
+Automated xUnit tests are available in `SCM4238.Tests/`.
 
-- REST API booking operations and validation.
-- Booking seat limits and capacity handling.
-- gRPC reservation and release operations.
-- SOAP availability responses and invalid-resource faults.
-- WebSocket subscription and create, update, and cancel notifications.
-- JWT authentication and role-based authorization.
-- Docker and Kubernetes deployment.
-- CI/CD pipeline execution.
+The current automated test suite includes six tests covering booking seat-count validation.
 
-WebSocket integration test results are available in `evidence/websocket-tests.txt`.
+### WebSocket Integration Evidence
 
-Automated tests are available in `SCM4238.Tests/`.
+WebSocket integration results are available in `evidence/websocket-tests.txt`.
+
+The recorded tests confirm:
+
+- JWT authentication successful.
+- WebSocket connection successful.
+- Subscription to resource `4238-R1` successful.
+- Create notification received successfully.
+- Update notification received successfully.
+- Cancel notification received successfully.
+
+**Note:** The Update notification appeared twice during the recorded test.
+
+### CI/CD and Kubernetes Evidence
+
+- `evidence/pipeline.log` contains CI/CD pipeline execution output.
+- The deployment pipeline completed successfully.
+- Both Service A and Service B Kubernetes deployments passed their rollout checks.
 
 ## Repository
 
