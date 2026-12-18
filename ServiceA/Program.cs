@@ -1,3 +1,4 @@
+using ServiceA.OpenApi;
 
 using ServiceB;
 using ServiceA.Soap;
@@ -14,8 +15,28 @@ public partial class Program
         var builder = WebApplication.CreateBuilder(args);
 
         builder.Services.AddControllers();
-        builder.Services.AddSwaggerGen();
-        
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "SCM-4238 Events Booking API",
+        Version = "v1",
+        Description = "REST API for the Events Booking System. Authentication uses JWT Bearer tokens."
+    });
+
+    options.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.Models.OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = Microsoft.OpenApi.Models.SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = Microsoft.OpenApi.Models.ParameterLocation.Header,
+        Description = "Enter your JWT token."
+    });
+
+    options.OperationFilter<AuthorizeCheckOperationFilter>();
+});
+ 
 
         // JWT Authentication
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

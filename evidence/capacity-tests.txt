@@ -1,0 +1,10 @@
+== Insufficient capacity test (http://localhost:5052) ==
+PASS  R3 starts at initial capacity (run ./reset.sh first if not) (4268)
+PASS  2 seats left after 1422 bookings of 3 seats (2)
+PASS  POST 3 seats with only 2 left -> insufficient capacity (HTTP 409)
+PASS  Availability unchanged after the rejected booking (2)
+PASS  POST 2 seats (exactly the remaining capacity) (HTTP 201)
+PASS  Availability is 0 (0)
+PASS  POST 1 seat when sold out (HTTP 409)
+PASS  Availability still 0 (0)
+ALL CAPACITY TESTS PASSED

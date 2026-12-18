@@ -1,7 +1,7 @@
 == SOAP tests (http://localhost:5052/AvailabilityService.asmx) ==
-SOAP AvailableSeats before REST booking: 4258
+SOAP AvailableSeats before REST booking: 4256
 PASS  REST booking of 2 seats on 4238-R1 (HTTP 201)
-PASS  SOAP reflects the REST transaction (seats reduced by 2) (4256)
+PASS  SOAP reflects the REST transaction (seats reduced by 2) (4254)
 --- valid SOAP response ---
 <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <s:Body>
@@ -9,7 +9,7 @@ PASS  SOAP reflects the REST transaction (seats reduced by 2) (4256)
       <GetAvailabilityResult>
         <ResourceId>4238-R1</ResourceId>
         <TotalCapacity>4258</TotalCapacity>
-        <AvailableSeats>4256</AvailableSeats>
+        <AvailableSeats>4254</AvailableSeats>
       </GetAvailabilityResult>
     </GetAvailabilityResponse>
   </s:Body>

@@ -24,6 +24,6 @@ create_booking_id() {  # token resource seats -> prints new booking id
     | python3 -c 'import sys,json; print(json.load(sys.stdin)["id"])'
 }
 avail() {  # token resource -> prints available seats
-  curl -s "$BASE/api/Bookings/availability/$2" -H "Authorization: Bearer $1" \
+  curl -fsS "$BASE/api/Bookings/availability/$2" -H "Authorization: Bearer $1" \
     | python3 -c 'import sys,json; d=json.load(sys.stdin); print({k.lower():v for k,v in d.items()}["availableseats"])'
 }

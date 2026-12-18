@@ -1,0 +1,6 @@
+gRPC failure test
+Booking response: HTTP 503
+Capacity before: 4258
+Capacity after: 4258
+Service B recovery: successful
+Result: PASSED

@@ -13,6 +13,9 @@ namespace ServiceA.Controllers
     public class AuthController : ControllerBase
     {
         [HttpPost("token")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult GenerateToken([FromBody] LoginRequest request)
         {
             string role;

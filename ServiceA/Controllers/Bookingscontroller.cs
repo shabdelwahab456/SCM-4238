@@ -27,7 +27,6 @@ namespace ServiceA.Controllers
             _webSocketManager = webSocketManager;
         }
 
-        // Maps gRPC failures to proper HTTP codes: 503 is kept only for an unavailable Service B.
         private IActionResult MapRpcError(RpcException ex) =>
             ex.StatusCode switch
             {
@@ -87,12 +86,15 @@ namespace ServiceA.Controllers
             }
         }
 
+        [ProducesResponseType(StatusCodes.Status200OK)]
         [HttpGet]
         public IActionResult GetAllBookings()
         {
             return Ok(bookings);
         }
 
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         [HttpGet("{id}")]
         public IActionResult GetBooking(int id)
         {
@@ -104,6 +106,11 @@ namespace ServiceA.Controllers
             return Ok(booking);
         }
 
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         [HttpPost]
         public async Task<IActionResult> CreateBooking(Booking booking)
         {
@@ -140,6 +147,12 @@ namespace ServiceA.Controllers
             }
         }
 
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateBooking(
@@ -225,6 +238,7 @@ namespace ServiceA.Controllers
                             booking.Id);
                         throw;
                     }
+
                     if (!releaseResult.Success)
                     {
                         await CompensateReservationAsync(
@@ -271,6 +285,11 @@ namespace ServiceA.Controllers
             }
         }
 
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteBooking(int id)
@@ -308,6 +327,10 @@ namespace ServiceA.Controllers
             }
         }
 
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         [HttpGet("availability/{resourceId}")]
         public async Task<IActionResult> GetAvailability(string resourceId)
         {
