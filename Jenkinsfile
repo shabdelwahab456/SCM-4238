@@ -4,7 +4,7 @@ pipeline {
   environment {
     NAMESPACE = 'scm-4238'
     VERSION   = '1.0.0'
-    PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/local/share/dotnet:/Applications/Docker.app/Contents/Resources/bin:${env.HOME}/.dotnet:${env.PATH}"
+    PATH = "/Users/sobhy/Library/Application Support/dotnetup/dotnet:/Users/sobhy/.docker/bin:/opt/homebrew/bin:/usr/local/bin:${env.PATH}"
     DOTNET_CLI_TELEMETRY_OPTOUT = '1'
     DOTNET_NOLOGO = '1'
   }
