@@ -327,3 +327,21 @@ SOAP requests: `soap-request-valid.xml` (valid) and `soap-request.xml` (invalid 
 GitHub Repository: https://github.com/shabdelwahab456/SCM-4238
 
 GitHub Profile: https://github.com/shabdelwahab456
+## Jenkins CI/CD Pipeline
+
+The Jenkins pipeline is defined in `Jenkinsfile` and configured as
+`SCM-4238-pipeline`.
+
+Successful execution evidence for Build #2:
+
+- Build result: SUCCESS
+- Build: 2
+- Solution build: 0 warnings, 0 errors
+- Automated tests: 17 passed, 0 failed
+- Docker images built for ServiceA and ServiceB
+- Kubernetes deployments and rollout verification successful
+
+Evidence:
+- `evidence/jenkins-build-2.log`
+- `evidence/jenkins-stage-view.png`
+
